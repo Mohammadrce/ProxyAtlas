@@ -1,0 +1,24 @@
+﻿# Binaries
+/bin/
+
+# Cache and runtime outputs
+/.cache/
+/data/harvest/*.jsonl
+/data/harvest/*.txt
+/data/harvest/*.json
+/data/check/*.jsonl
+/data/check/*.txt
+/data/check/*.json
+
+# Go
+*.test
+*.out
+coverage.txt
+
+# Python leftovers
+__pycache__/
+*.pyc
+
+# IDE
+.vscode/
+.idea/

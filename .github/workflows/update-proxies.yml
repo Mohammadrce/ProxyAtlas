@@ -1,0 +1,79 @@
+﻿name: Update Proxies
+
+on:
+  schedule:
+    - cron: '15 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+
+      - name: Harvest
+        run: |
+          go run ./cmd/proxyharvest \
+            --protocols http,https,socks4,socks5 \
+            --max-collect 50000 \
+            --max-per-protocol 15000 \
+            --fetch-workers 64 \
+            --source-timeout 12s \
+            --source-fail-threshold 3 \
+            --source-cooldown 12h \
+            --prefilter-timeout 1800ms \
+            --prefilter-workers 200 \
+            --prefilter-profile fast \
+            --prefilter-min-pass 1 \
+            --cache-dir .cache \
+            --out-jsonl data/harvest/latest.jsonl \
+            --out-txt data/harvest/latest.txt \
+            --sources-file configs/sources.json \
+            --targets-file configs/targets.json
+
+      - name: Check
+        run: |
+          go run ./cmd/proxycheck \
+            --mode strict \
+            --in-jsonl data/harvest/latest.jsonl \
+            --in-txt data/harvest/latest.txt \
+            --workers 300 \
+            --max-eval 2000 \
+            --connect-timeout 1800ms \
+            --request-timeout 4500ms \
+            --min-pass 2 \
+            --max-latency 4500ms \
+            --stability-retries 2 \
+            --stability-gap 2s \
+            --adaptive-min-pass 1 \
+            --adaptive-max-latency 12s \
+            --adaptive-no-stability \
+            --targets-profile resilient \
+            --targets-file configs/targets.json \
+            --out-jsonl data/check/latest.jsonl \
+            --out-txt data/check/healthy.txt \
+            --out-report data/check/report.json \
+            --adaptive-out-jsonl data/check/latest_adaptive.jsonl \
+            --adaptive-out-txt data/check/healthy_adaptive.txt \
+            --adaptive-out-report data/check/report_adaptive.json || true
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: proxy-artifacts-${{ github.run_id }}
+          path: |
+            data/harvest/latest.jsonl
+            data/harvest/latest.txt
+            data/harvest/report.json
+            data/check/latest.jsonl
+            data/check/healthy.txt
+            data/check/report.json
+            data/check/latest_adaptive.jsonl
+            data/check/healthy_adaptive.txt
+            data/check/report_adaptive.json

@@ -1,0 +1,38 @@
+﻿{
+  "profiles": {
+    "resilient": [
+      {
+        "name": "cloudflare_trace",
+        "url": "https://1.1.1.1/cdn-cgi/trace",
+        "kind": "ip"
+      },
+      {
+        "name": "httpbin_ip",
+        "url": "https://httpbin.org/ip",
+        "kind": "ip"
+      },
+      {
+        "name": "httpbin_headers",
+        "url": "https://httpbin.org/anything",
+        "kind": "headers"
+      }
+    ],
+    "fast": [
+      {
+        "name": "cloudflare_trace",
+        "url": "https://1.1.1.1/cdn-cgi/trace",
+        "kind": "ip"
+      },
+      {
+        "name": "httpbin_ip",
+        "url": "https://httpbin.org/ip",
+        "kind": "ip"
+      },
+      {
+        "name": "httpbin_headers",
+        "url": "https://httpbin.org/anything",
+        "kind": "headers"
+      }
+    ]
+  }
+}
