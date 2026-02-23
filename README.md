@@ -174,6 +174,10 @@ Use this project only for authorized testing and lawful automation. You are resp
 
 See [docs/release-checklist.md](docs/release-checklist.md).
 
+Release artifacts are published as `proxyatlas-<os>-<arch>.tar.gz` with matching
+`proxyatlas-<os>-<arch>.sha256` files, plus an aggregate `checksums.txt`.
+Validate downloaded release files before use (`sha256sum -c checksums.txt`).
+
 ## License
 
 MIT
