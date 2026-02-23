@@ -87,21 +87,31 @@ jobs:
             const tag = context.ref.replace("refs/tags/", "");
             let release;
             try {
-              release = await github.rest.repos.getReleaseByTag({
+              const byTag = await github.rest.repos.getReleaseByTag({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
                 tag,
               });
+              release = byTag.data;
             } catch (error) {
-              if (error.status === 404) {
+              if (error.status !== 404) {
+                throw error;
+              }
+
+              const releases = await github.rest.repos.listReleases({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                per_page: 100,
+              });
+              release = releases.data.find((r) => r.tag_name === tag);
+              if (!release) {
                 core.info(`No existing release found for tag ${tag}.`);
                 return;
               }
-              throw error;
             }
 
-            const assets = release.data.assets || [];
-            core.info(`Removing ${assets.length} existing assets from release ${release.data.id}.`);
+            const assets = release.assets || [];
+            core.info(`Removing ${assets.length} existing assets from release ${release.id}.`);
             for (const asset of assets) {
               await github.rest.repos.deleteReleaseAsset({
                 owner: context.repo.owner,
